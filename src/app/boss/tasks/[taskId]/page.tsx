@@ -10,6 +10,7 @@ import { clearBlockerFlare } from '@/app/actions/blocker';
 import { ReassignDropdown } from '@/components/ReassignDropdown';
 import type { Task, Subtask } from '@/types/task';
 import type { AppUser } from '@/types/user';
+import type { ActivityEntry } from '@/types/activity';
 import Link from 'next/link';
 
 export async function generateMetadata({ params }: { params: Promise<{ taskId: string }> }) {
@@ -39,8 +40,12 @@ export default async function BossTaskDetailPage({
   const employee = employees.find((e) => e.uid === task.assignedTo);
 
   // Subtask count
-  const subtasksSnap = await adminDb.collection('tasks').doc(taskId).collection('subtasks').get();
+  const [subtasksSnap, activitySnap] = await Promise.all([
+    adminDb.collection('tasks').doc(taskId).collection('subtasks').get(),
+    adminDb.collection('tasks').doc(taskId).collection('activity').orderBy('createdAt', 'desc').get()
+  ]);
   const subtasks = subtasksSnap.docs.map((d) => ({ id: d.id, ...d.data() } as Subtask));
+  const activityEntries = activitySnap.docs.map((d) => ({ id: d.id, ...d.data() } as ActivityEntry));
   const required = subtasks.filter((s) => !s.addedAfterLock);
   const done = required.filter((s) => s.completed).length;
   const scopeCount = subtasks.filter((s) => s.addedAfterLock).length;
@@ -206,6 +211,7 @@ export default async function BossTaskDetailPage({
             taskId={taskId}
             currentUserUid={session!.uid}
             currentUserName={bossName}
+            initialEntries={activityEntries}
           />
         </div>
       </div>

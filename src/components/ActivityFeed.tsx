@@ -36,12 +36,17 @@ interface ActivityFeedProps {
   taskId: string;
   currentUserUid: string;
   currentUserName: string;
+  initialEntries: ActivityEntry[];
 }
 
-export function ActivityFeed({ taskId, currentUserUid, currentUserName }: ActivityFeedProps) {
-  const [entries, setEntries] = useState<ActivityEntry[]>([]);
+export function ActivityFeed({ taskId, currentUserUid, currentUserName, initialEntries }: ActivityFeedProps) {
+  const [entries, setEntries] = useState<ActivityEntry[]>(initialEntries);
   const [note, setNote] = useState('');
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    setEntries(initialEntries);
+  }, [initialEntries]);
 
   useEffect(() => {
     let unsubSnap: (() => void) | null = null;
@@ -65,7 +70,7 @@ export function ActivityFeed({ taskId, currentUserUid, currentUserName }: Activi
             );
           },
           (error) => {
-            console.error('[ActivityFeed] Snapshot error:', error);
+            console.warn('[ActivityFeed] Snapshot listener failed (possibly rules restriction). Falling back to Server data:', error.message);
           }
         );
       }

@@ -68,6 +68,8 @@ export default async function BossDashboard() {
                   padding: '10px 14px',
                   textDecoration: 'none',
                   color: 'inherit',
+                  gap: 8,
+                  flexWrap: 'wrap' as const,
                 }}
               >
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 700, color: 'var(--navy)' }}>
@@ -183,7 +185,8 @@ export default async function BossDashboard() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    gap: 16,
+                    gap: 12,
+                    flexWrap: 'wrap' as const,
                     borderBottom: idx < employees.length - 1 ? '1px solid var(--gray-light)' : 'none',
                     paddingBottom: idx < employees.length - 1 ? 12 : 0,
                     textDecoration: 'none',
@@ -253,7 +256,7 @@ export default async function BossDashboard() {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {(Object.entries(byStatus) as [TaskStatus, number][]).map(([status, count]) => (
-              <div key={status} style={{ display: 'grid', gridTemplateColumns: '100px 1fr 40px', alignItems: 'center', gap: 12 }}>
+              <div key={status} style={{ display: 'grid', gridTemplateColumns: '80px 1fr 30px', alignItems: 'center', gap: 8 }}>
                 <StatusBadge status={status} />
                 <div className="progress-track">
                   <div

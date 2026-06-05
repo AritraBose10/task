@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { signOut } from '@/app/actions/auth';
+import { SignOutButton } from '@/components/SignOutButton';
 
 interface MobileHeaderProps {
   role: 'boss' | 'employee';
@@ -13,19 +13,17 @@ export function MobileHeader({ role, userName }: MobileHeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <header className="md:hidden sticky top-0 z-50 w-full bg-[#002147] border-b-2 border-[#002147]">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/15">
-        <div className="flex flex-col">
-          <span className="font-mono text-xs font-bold tracking-widest text-[#FFD700]">
-            ▶ COMMAND
-          </span>
-          <span className="font-mono text-[8px] text-white/35 tracking-wider uppercase">
+    <header className="mobile-header">
+      <div className="mobile-header-bar">
+        <div>
+          <div className="mobile-logo">▶ COMMAND</div>
+          <div className="mobile-sublogo">
             {role === 'boss' ? 'Boss Mode' : 'Execution Deck'}
-          </span>
+          </div>
         </div>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="text-[#FFD700] text-lg px-2 font-mono bg-transparent border-0 cursor-pointer"
+          className="mobile-menu-toggle"
           aria-label="Toggle Navigation"
         >
           {isOpen ? '✕' : '☰'}
@@ -33,71 +31,49 @@ export function MobileHeader({ role, userName }: MobileHeaderProps) {
       </div>
 
       {isOpen && (
-        <div className="bg-[#001530] border-b-2 border-[#002147] flex flex-col animate-[slide-down_150ms_ease]">
+        <div className="mobile-menu-dropdown">
           {userName && (
-            <div className="flex items-center gap-3 p-4 border-b border-white/10">
-              <div className="w-6 h-6 bg-[#FFD700] text-[#002147] font-mono font-bold text-xs flex items-center justify-center">
+            <div className="mobile-menu-user">
+              <div className="mobile-menu-user-avatar">
                 {userName[0].toUpperCase()}
               </div>
               <div>
-                <p className="font-mono text-xs text-white font-bold">{userName}</p>
-                <p className="font-mono text-[8px] text-[#FFD700] tracking-wider uppercase">
+                <p className="mobile-menu-username">{userName}</p>
+                <p className="mobile-menu-role">
                   {role === 'boss' ? 'BOSS' : 'EMPLOYEE'}
                 </p>
               </div>
             </div>
           )}
 
-          <nav className="flex flex-col py-2">
+          <nav className="mobile-menu-nav">
             {role === 'boss' ? (
               <>
-                <Link
-                  href="/boss"
-                  className="block px-5 py-3 font-mono text-[10px] font-semibold tracking-widest uppercase text-white/65 hover:text-[#FFD700] hover:bg-white/5"
-                  onClick={() => setIsOpen(false)}
-                >
+                <Link href="/boss" className="mobile-nav-link" onClick={() => setIsOpen(false)}>
                   ◼ Dashboard
                 </Link>
-                <Link
-                  href="/boss/tasks"
-                  className="block px-5 py-3 font-mono text-[10px] font-semibold tracking-widest uppercase text-white/65 hover:text-[#FFD700] hover:bg-white/5"
-                  onClick={() => setIsOpen(false)}
-                >
+                <Link href="/boss/tasks" className="mobile-nav-link" onClick={() => setIsOpen(false)}>
                   ≡ All Tasks
                 </Link>
-                <Link
-                  href="/boss/team"
-                  className="block px-5 py-3 font-mono text-[10px] font-semibold tracking-widest uppercase text-white/65 hover:text-[#FFD700] hover:bg-white/5"
-                  onClick={() => setIsOpen(false)}
-                >
-                  ◈ Team & Invites
+                <Link href="/boss/team" className="mobile-nav-link" onClick={() => setIsOpen(false)}>
+                  ◈ Team &amp; Invites
+                </Link>
+                <Link href="/boss/team/overview" className="mobile-nav-link" onClick={() => setIsOpen(false)}>
+                  ↳ Team Overview
+                </Link>
+                <Link href="/boss/team/performance" className="mobile-nav-link" onClick={() => setIsOpen(false)}>
+                  ↳ Performance
                 </Link>
               </>
             ) : (
-              <Link
-                href="/deck"
-                className="block px-5 py-3 font-mono text-[10px] font-semibold tracking-widest uppercase text-white/65 hover:text-[#FFD700] hover:bg-white/5"
-                onClick={() => setIsOpen(false)}
-              >
+              <Link href="/deck" className="mobile-nav-link" onClick={() => setIsOpen(false)}>
                 ◼ My Tasks
               </Link>
             )}
           </nav>
 
-          <div className="p-4 border-t border-white/10">
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="btn btn-ghost btn-sm"
-                style={{
-                  width: '100%',
-                  color: 'var(--white)',
-                  borderColor: 'rgba(255,255,255,0.2)',
-                }}
-              >
-                SIGN OUT
-              </button>
-            </form>
+          <div className="mobile-menu-footer">
+            <SignOutButton />
           </div>
         </div>
       )}

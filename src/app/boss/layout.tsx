@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic';
 import { getSession } from '@/lib/auth/session';
 import { redirect } from 'next/navigation';
-import { signOut } from '@/app/actions/auth';
+import { SignOutButton } from '@/components/SignOutButton';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
@@ -72,19 +72,7 @@ export default async function BossLayout({ children }: { children: React.ReactNo
         </nav>
 
         <div style={{ padding: '16px 20px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="btn btn-ghost btn-sm"
-              style={{
-                width: '100%',
-                color: 'rgba(255,255,255,0.45)',
-                borderColor: 'rgba(255,255,255,0.2)',
-              }}
-            >
-              SIGN OUT
-            </button>
-          </form>
+          <SignOutButton />
         </div>
       </aside>
 
