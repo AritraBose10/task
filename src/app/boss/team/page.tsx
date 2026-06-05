@@ -45,7 +45,7 @@ export default async function BossTeamPage() {
               {employees.map((emp, i) => (
                 <Link
                   key={emp.uid}
-                  href={`/boss/team/${emp.uid}`}
+                  href={`/boss/team/member/${emp.uid}`}
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '40px 1fr auto',

@@ -30,7 +30,10 @@ export async function generateInviteLink(bossUid: string): Promise<string> {
 
   await docRef.set(invite);
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const { headers } = await import('next/headers');
+  const host = (await headers()).get('host') || 'localhost:3000';
+  const protocol = host.startsWith('localhost') ? 'http' : 'https';
+  const baseUrl = `${protocol}://${host}`;
   return `${baseUrl}/invite/${rawToken}`;
 }
 

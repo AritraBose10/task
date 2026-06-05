@@ -180,7 +180,7 @@ export default async function BossDashboard() {
               return (
                 <Link
                   key={emp.uid}
-                  href={`/boss/team/${emp.uid}`}
+                  href={`/boss/team/member/${emp.uid}`}
                   style={{
                     display: 'flex',
                     alignItems: 'center',

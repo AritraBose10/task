@@ -97,7 +97,7 @@ export default async function PerformanceReportPage() {
                 return (
                   <tr key={emp.uid}>
                     <td>
-                      <Link href={`/boss/team/${emp.uid}`} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
+                      <Link href={`/boss/team/member/${emp.uid}`} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
                         <div
                           style={{
                             width: 28,
