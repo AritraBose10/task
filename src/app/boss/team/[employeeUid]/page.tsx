@@ -5,6 +5,7 @@ import { getSession } from '@/lib/auth/session';
 import { redirect, notFound } from 'next/navigation';
 import { StatusBadge, PriorityBadge, BlockerBadge } from '@/components/ui/Badge';
 import { StatCard } from '@/components/ui/Card';
+import { RemoveEmployeeButton } from '@/components/RemoveEmployeeButton';
 import type { Task } from '@/types/task';
 import type { AppUser } from '@/types/user';
 import type { Metadata } from 'next';
@@ -121,10 +122,14 @@ export default async function EmployeeDetailPage({ params }: Props) {
             </p>
           )}
         </div>
-        <div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 12 }}>
           <span className="navy-tag" style={{ fontSize: 12, padding: '6px 12px' }}>
             EMPLOYEE PROFILE
           </span>
+          <RemoveEmployeeButton
+            employeeUid={employeeUid}
+            employeeName={employee.displayName || employee.email}
+          />
         </div>
       </div>
 

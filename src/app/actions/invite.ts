@@ -120,3 +120,43 @@ export async function completeOnboarding(data: {
 
   return { uid: decoded.uid };
 }
+
+/**
+ * Removes an employee from the system completely.
+ * Deletes from Firebase Auth and Firestore users collection.
+ * Reassigns all their tasks to 'unassigned'.
+ */
+export async function removeEmployee(employeeUid: string): Promise<void> {
+  const { getSession } = await import('@/lib/auth/session');
+  const session = await getSession();
+  if (!session || session.role !== 'boss') {
+    throw new Error('Unauthorized');
+  }
+
+  // Delete from Firebase Auth
+  try {
+    await adminAuth.deleteUser(employeeUid);
+  } catch (err) {
+    console.warn('[removeEmployee] Firebase Auth user delete warning:', err);
+  }
+
+  // Delete user document in Firestore
+  await adminDb.collection('users').doc(employeeUid).delete();
+
+  // Update tasks to be unassigned
+  const tasksQuery = await adminDb.collection('tasks').where('assignedTo', '==', employeeUid).get();
+  if (!tasksQuery.empty) {
+    const batch = adminDb.batch();
+    tasksQuery.docs.forEach((doc) => {
+      batch.update(doc.ref, { assignedTo: 'unassigned' });
+    });
+    await batch.commit();
+  }
+
+  const { revalidatePath } = await import('next/cache');
+  revalidatePath('/boss/team');
+  revalidatePath('/boss');
+
+  const { redirect } = await import('next/navigation');
+  redirect('/boss/team');
+}
