@@ -19,7 +19,14 @@ export default function AuthPage() {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const idToken = await result.user.getIdToken();
-      const { role } = await signInBoss(idToken);
+      const { role, error } = await signInBoss(idToken);
+      if (error) {
+        // Sign out of client-side firebase auth so we don't have a mismatched local session
+        await auth.signOut();
+        setError(error);
+        setLoading(false);
+        return;
+      }
       router.push(role === 'boss' ? '/boss' : '/deck');
     } catch (err) {
       console.error(err);

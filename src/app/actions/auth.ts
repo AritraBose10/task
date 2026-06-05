@@ -9,14 +9,30 @@ import { redirect } from 'next/navigation';
  * Called after boss signs in with Google on the client.
  * Creates/upserts the boss user doc and sets the session cookie.
  */
-export async function signInBoss(idToken: string): Promise<{ role: string }> {
+export async function signInBoss(idToken: string): Promise<{ role?: string; error?: string }> {
   const decoded = await adminAuth.verifyIdToken(idToken);
+
+  const email = (decoded.email ?? '').toLowerCase();
+  const bossEmailsEnv = process.env.BOSS_EMAIL ?? '';
+  const bossEmails = bossEmailsEnv.split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+  const isBoss = bossEmails.includes(email);
 
   // Upsert user doc
   const userRef = adminDb.collection('users').doc(decoded.uid);
   const userSnap = await userRef.get();
 
-  const role = userSnap.exists ? (userSnap.data()?.role ?? 'boss') : 'boss';
+  let role: string;
+  if (isBoss) {
+    role = 'boss';
+  } else if (userSnap.exists) {
+    const existingRole = userSnap.data()?.role;
+    if (existingRole === 'boss') {
+      return { error: 'Access denied. Email is not whitelisted as boss.' };
+    }
+    role = existingRole ?? 'employee';
+  } else {
+    return { error: 'Access denied. Email is not authorized. Employees must join via an invite link.' };
+  }
 
   await userRef.set(
     {
